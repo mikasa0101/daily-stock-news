@@ -1,0 +1,78 @@
+name: Daily Market & AI/Semi Briefing
+
+on:
+  schedule:
+    # 北京时间工作日 08:30 (UTC 00:30) -> 隔夜美股早报
+    - cron: "30 0 * * 1-5"
+    # 北京时间工作日 16:30 (UTC 08:30) -> A股+港股复盘晚报
+    - cron: "30 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式 (morning=美股早报, evening=A+港晚报, all=三市全景)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - morning
+          - evening
+
+jobs:
+  run-briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Determine report mode
+        id: mode_step
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ github.event.inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 0 * * 1-5" ]; then
+            echo "mode=morning" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=evening" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch market data, news & send report
+        env:
+          # 微信推送（三选一或同时配置）
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          # 邮件推送（可选）
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          # AI 摘要（可选，支持 DeepSeek / OpenAI / Gemini 兼容接口）
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: |
+          python -m src.main --mode "${{ steps.mode_step.outputs.mode }}" --output output/report.md
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-${{ steps.mode_step.outputs.mode }}
+          path: output/report.md
+          retention-days: 7

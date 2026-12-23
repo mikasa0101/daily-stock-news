@@ -1,0 +1,115 @@
+# ============================================
+# 每日财经概况与异动监控配置
+# 修改此文件即可增删关注的个股、关键词和异动阈值
+# ============================================
+
+anomaly:
+  pct_change_threshold: 3.0   # 涨跌幅绝对值 >= 3% 标记为异动
+  volume_ratio_threshold: 1.8 # 当日成交量 >= 20日均量 * 1.8 标记为放量异动
+
+markets:
+  us:
+    name: "美股市场"
+    indices:
+      - { symbol: "^GSPC", name: "标普500" }
+      - { symbol: "^IXIC", name: "纳斯达克" }
+      - { symbol: "^DJI",  name: "道琼斯" }
+      - { symbol: "SOXX",  name: "费城半导体ETF" }
+      - { symbol: "^HXC",  name: "纳斯达克金龙中国" }
+      - { symbol: "^VIX",  name: "VIX恐慌指数" }
+    watchlist:
+      # AI 算力 & 半导体龙头
+      - { symbol: "NVDA",  name: "英伟达",   tag: "AI算力" }
+      - { symbol: "TSM",   name: "台积电",   tag: "半导体" }
+      - { symbol: "AVGO",  name: "博通",     tag: "AI芯片" }
+      - { symbol: "AMD",   name: "AMD",      tag: "AI算力" }
+      - { symbol: "ASML",  name: "阿斯麦",   tag: "半导体设备" }
+      - { symbol: "NBIS",  name: "Nebius",   tag: "AI算力云" }
+      # 存储龙头
+      - { symbol: "MU",    name: "美光科技", tag: "存储" }
+      - { symbol: "WDC",   name: "西部数据", tag: "存储" }
+      - { symbol: "STX",   name: "希捷科技", tag: "存储" }
+      # AI 科技巨头
+      - { symbol: "MSFT",  name: "微软",     tag: "AI巨头" }
+      - { symbol: "GOOGL", name: "谷歌",     tag: "AI巨头" }
+      - { symbol: "META",  name: "Meta",     tag: "AI巨头" }
+      - { symbol: "AMZN",  name: "亚马逊",   tag: "AI云" }
+      - { symbol: "AAPL",  name: "苹果",     tag: "科技龙头" }
+
+  hk:
+    name: "港股市场"
+    indices:
+      - { symbol: "^HSI",    name: "恒生指数" }
+      - { symbol: "^HSTECH", name: "恒生科技" }
+    watchlist:
+      # 重点关注：腾讯 + 大模型公司
+      - { symbol: "0700.HK", name: "腾讯控股",   tag: "核心关注" }
+      - { symbol: "0100.HK", name: "MiniMax-W",  tag: "大模型" }
+      - { symbol: "2513.HK", name: "智谱",       tag: "大模型" }
+      - { symbol: "1956.HK", name: "中科闻歌",   tag: "大模型" }
+      - { symbol: "0020.HK", name: "商汤-W",     tag: "大模型/AI" }
+      - { symbol: "9988.HK", name: "阿里巴巴-W", tag: "大模型/云" }
+      - { symbol: "9888.HK", name: "百度集团-W", tag: "大模型/AI" }
+      # 港股半导体
+      - { symbol: "0981.HK", name: "中芯国际",   tag: "半导体" }
+      - { symbol: "1347.HK", name: "华虹半导体", tag: "半导体" }
+
+  cn:
+    name: "A股市场"
+    indices:
+      - { symbol: "000001.SS", name: "上证指数" }
+      - { symbol: "399001.SZ", name: "深证成指" }
+      - { symbol: "399006.SZ", name: "创业板指" }
+      - { symbol: "000688.SS", name: "科创50" }
+    watchlist:
+      # A股半导体 / 存储 / AI 算力核心龙头
+      - { symbol: "688981.SS", name: "中芯国际", tag: "半导体" }
+      - { symbol: "688256.SS", name: "寒武纪",   tag: "AI芯片" }
+      - { symbol: "688041.SS", name: "海光信息", tag: "AI芯片" }
+      - { symbol: "002371.SZ", name: "北方华创", tag: "半导体设备" }
+      - { symbol: "603986.SS", name: "兆易创新", tag: "存储" }
+      - { symbol: "688008.SS", name: "澜起科技", tag: "存储接口" }
+      - { symbol: "301308.SZ", name: "江波龙",   tag: "存储" }
+      - { symbol: "300308.SZ", name: "中际旭创", tag: "AI光模块" }
+    focus_sectors:
+      - "半导体"
+      - "存储"
+      - "人工智能"
+      - "算力"
+      - "芯片"
+      - "光模块"
+
+news:
+  max_hours: 30
+  max_items_per_topic: 5
+  google_rss_topics:
+    - name: "半导体与存储"
+      query: "半导体 OR 存储芯片 OR HBM OR NAND OR DRAM OR 美光 OR 台积电"
+      lang: "zh-CN"
+      region: "CN"
+    - name: "AI与港股大模型"
+      query: "MiniMax OR 智谱 OR 腾讯 AI OR 大模型 港股 OR 人工智能"
+      lang: "zh-CN"
+      region: "CN"
+    - name: "US AI & Chips (EN)"
+      query: "Nvidia OR Nebius OR NBIS OR Micron OR TSMC OR semiconductor OR HBM"
+      lang: "en-US"
+      region: "US"
+  cls_keywords:
+    - "半导体"
+    - "芯片"
+    - "存储"
+    - "HBM"
+    - "DRAM"
+    - "NAND"
+    - "AI"
+    - "大模型"
+    - "算力"
+    - "英伟达"
+    - "台积电"
+    - "美光"
+    - "腾讯"
+    - "MiniMax"
+    - "智谱"
+    - "Nebius"
+    - "NBIS"
